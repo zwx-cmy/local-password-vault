@@ -49,6 +49,7 @@
 - **名称**：本地密码本（`productName: 本地密码本`，identifier `com.local.pwdvault`）。
 - **用途**：个人本地保存网站/账号/密码/备注，主密码解锁，零知识、加密存储、离线可用。
 - **目标平台**：Windows 桌面、Android 手机。**不做 iOS**（当前无 `src-tauri/gen/ios`）。
+- **开源仓库**：https://github.com/zwx-cmy/local-password-vault （Public，MIT）。分支 `main`；Release `v2.1.1` 提供 Android 预编译 APK。`.gitignore` 排除 `release/`、`src-tauri/target`、`src-tauri/gen`、`android-keystore/` 与所有密钥文件。
 - **运行形态**：
   - 开发早期是静态网页；
   - 现在主形态是 Tauri 2 应用，Windows 用 WebView2，Android 用系统 WebView；
@@ -121,14 +122,16 @@
 - `.pwvault` 加密备份导出/导入、锁屏页恢复、恢复前临时备份、撤销一次恢复。
 - Tauri dialog/fs 原生文件选择器 + 浏览器降级。
 - 冷感亚克力主题与降级方案。
+- 2026-12-08 开源发布到 GitHub：`zwx-cmy/local-password-vault`（Public，MIT）；Release `v2.1.1` 提供 Android 预编译 APK，附件 SHA-256 与本地文件一致（GitHub 侧 `digest` 字段已核对）。
+- 发布前脱敏完成：`ANDROID-BUILD.md` 的明文签名口令与本机用户名路径已移除（D-1/D-2 已处理）。
 
 **正在开发 / 待完善**
 
 - 找不到当前可复现的 `.pwvault` 30 项端到端测试脚本（D-4）。
 - Android 真机验证清单未完成。
-- `ANDROID-BUILD.md` 版本与敏感信息待脱敏更新（D-1/D-2）。
+- `ANDROID-BUILD.md` 的版本号信息仍为旧值，待更新。
 - Android `INTERNET` 权限是否可安全移除待核对（D-5）。
-- Windows 2.1.0 安装包尚未发现产物（D-7）。
+- Windows 无 2.1.1 安装包，仅有 2.0.0 的 NSIS 产物（D-7）。
 
 **尚未完成 / 明确不做**
 

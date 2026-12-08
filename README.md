@@ -4,6 +4,11 @@
 
 支持 **Windows 桌面** 与 **Android 手机**，基于 Tauri 2 + Web Crypto 构建。
 
+[![Release](https://img.shields.io/github/v/release/zwx-cmy/local-password-vault?display_name=tag&label=release)](https://github.com/zwx-cmy/local-password-vault/releases/latest)
+[![Download APK](https://img.shields.io/badge/download-APK-green?logo=android&logoColor=white)](https://github.com/zwx-cmy/local-password-vault/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-lightgrey)](#平台支持)
+
 > 这不是一个要取代 1Password / Bitwarden 的产品，而是一个人自己用的密码本：不联云、不注册、不上传，密码离开设备就出不去。
 
 ---
@@ -105,8 +110,8 @@
 
 | 平台 | 状态 | 说明 |
 |---|---|---|
-| Windows 10 / 11 | 可用 | Tauri 2 + WebView2，NSIS 安装包 |
-| Android 7.0+（API 24） | 可用 | 四 ABI 合一 APK，含系统文件选择器 |
+| Windows 10 / 11 | 可用 | Tauri 2 + WebView2；需自行构建 NSIS 安装包 |
+| Android 7.0+（API 24） | 可用 | 四 ABI 合一 APK，含系统文件选择器；[Releases](https://github.com/zwx-cmy/local-password-vault/releases/latest) 提供预编译包 |
 | macOS / Linux | 未测试 | Tauri 理论上可构建，仓库未验证 |
 | iOS | 不支持 | 未做适配 |
 
@@ -114,16 +119,27 @@
 
 ## 快速开始
 
-### 方式一：自己构建（当前唯一方式）
+### 方式一：下载 Android 安装包（最省事）
 
-仓库只包含源码，**不提供预编译安装包**。构建步骤见 [从源码构建](#从源码构建)。
+到 [Releases](https://github.com/zwx-cmy/local-password-vault/releases/latest) 下载 `local-password-vault-v2.1.1-android.apk`。
+
+- 四合一 APK：arm64-v8a / armeabi-v7a / x86 / x86_64，系统自动选对应架构
+- 约 42 MB，最低 Android 7.0（API 24）
+- 已用 v2 + v3 方案签名，同签名的旧版本可直接覆盖安装
+- 每个 Release 都附 SHA-256，下载后可自行校验
+
+> **Windows 目前没有预编译安装包**，需要用方式二自行构建。MSI 打包因中文产品名与 WiX 代码页冲突未能通过，NSIS 正常。
+
+### 方式二：自己构建
+
+构建步骤见 [从源码构建](#从源码构建)。
 
 构建产物：
 
 - Windows：`src-tauri/target/release/bundle/nsis/*.exe`
 - Android：`src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk`（需自行签名）
 
-### 方式二：网页版试跑
+### 方式三：网页版试跑
 
 前端是原生 ES Module，也可以用本地 HTTP 服务直接打开验证界面：
 
