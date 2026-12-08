@@ -123,6 +123,7 @@
 - Tauri dialog/fs 原生文件选择器 + 浏览器降级。
 - 冷感亚克力主题与降级方案。
 - 2026-12-08 开源发布到 GitHub：`zwx-cmy/local-password-vault`（Public，MIT）；Release `v2.1.1` 提供 Android 预编译 APK，附件 SHA-256 与本地文件一致（GitHub 侧 `digest` 字段已核对）。
+- 2026-12-08 同版本 Release 追加 Windows 资产：`local-password-vault-v2.1.1-windows-x64-setup.exe`（2,303,018 字节，SHA-256 `c148270c...7fc`，未签名）。构建命令 `npx tauri build --bundles nsis`，耗时 2 分 05 秒；构建前必须先删除 `dist`，否则 sync 脚本递归删除会被沙箱批量删除护栏拦截。
 - 发布前脱敏完成：`ANDROID-BUILD.md` 的明文签名口令与本机用户名路径已移除（D-1/D-2 已处理）。
 
 **正在开发 / 待完善**
@@ -131,7 +132,8 @@
 - Android 真机验证清单未完成。
 - `ANDROID-BUILD.md` 的版本号信息仍为旧值，待更新。
 - Android `INTERNET` 权限是否可安全移除待核对（D-5）。
-- Windows 无 2.1.1 安装包，仅有 2.0.0 的 NSIS 产物（D-7）。
+- Windows 2.1.1 NSIS 安装包已构建并发布到 Release，MSI 仍未产出（中文产品名与 WiX 代码页冲突）。
+- Windows 安装包**未做代码签名**，SmartScreen 会提示未知发布者；如需消除需购买代码签名证书。
 
 **尚未完成 / 明确不做**
 
