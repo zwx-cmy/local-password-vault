@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e9eef5">
+<meta name="color-scheme" content="light">
+<title>本地密码本</title>
+<link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet" href="./css/theme-acrylic.css" id="theme-acrylic">
+</head>
+<body>
+
+<div id="lock-screen" class="lock-screen">
+  <div class="lock-card">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <span>本地密码本</span>
+    </div>
+    <p id="lock-sub" class="lock-sub">输入主密码解锁</p>
+    <div class="field">
+      <label for="master-input">主密码</label>
+      <input class="input" type="password" id="master-input" autocomplete="off" placeholder="至少 6 个字符" enterkeyhint="go">
+    </div>
+    <div class="field" id="confirm-field" hidden>
+      <label for="confirm-input">确认主密码</label>
+      <input class="input" type="password" id="confirm-input" autocomplete="off" placeholder="再次输入主密码" enterkeyhint="go">
+    </div>
+    <div class="error" id="lock-error"></div>
+    <button class="btn btn-primary btn-block" id="lock-btn" data-act="unlock">解锁</button>
+    <button class="btn btn-primary btn-block" id="migrate-btn" data-act="migrate" hidden>迁移到 Argon2id</button>
+    <button class="btn btn-ghost btn-block" id="restore-btn" data-act="restore">从备份文件恢复数据</button>
+    <p class="hint" id="lock-hint">数据仅加密保存在本机浏览器。主密码丢失无法找回。</p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand small">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <span>本地密码本</span>
+    </div>
+    <div class="search-wrap">
+      <input class="input" id="search-input" placeholder="搜索网站、网址、用户名…" data-act="search" enterkeyhint="search">
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" data-act="settings">设置</button>
+      <button class="btn btn-ghost" data-act="lock">锁定</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="main-head">
+      <div>
+        <h1>我的密码</h1>
+        <p>共 <span id="entry-count">0</span> 条 · 已加密存储于本机</p>
+      </div>
+      <button class="btn btn-primary" data-act="add">+ 添加密码</button>
+    </div>
+    <div id="cards" class="cards"></div>
+  </main>
+</div>
+
+<div class="overlay" id="editor-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="editor-title">添加密码</h2>
+      <button class="icon-btn" data-act="close" data-arg="editor-overlay" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="grid-2">
+        <div class="field"><label for="f-site">网站名称</label><input class="input" id="f-site" placeholder="例如：示例邮箱" enterkeyhint="next"></div>
+        <div class="field"><label for="f-url">网址</label><input class="input" id="f-url" inputmode="url" placeholder="https://example.com" enterkeyhint="next"></div>
+        <div class="field"><label for="f-username">用户名</label><input class="input" id="f-username" placeholder="账号或邮箱" enterkeyhint="next"></div>
+        <div class="field">
+          <label for="f-password">密码</label>
+          <div class="input-row">
+            <input class="input" type="password" id="f-password" autocomplete="new-password" enterkeyhint="done">
+            <button class="btn btn-ghost" data-act="generator">生成</button>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label for="f-notes">备注</label><textarea class="input" id="f-notes" rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-act="close" data-arg="editor-overlay">取消</button>
+      <button class="btn btn-primary" data-act="save">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="generator-overlay">
+  <div class="modal narrow">
+    <div class="modal-head"><h2>生成强密码</h2><button class="icon-btn" data-act="close" data-arg="generator-overlay" aria-label="关闭">×</button></div>
+    <div class="modal-body">
+      <div class="gen-box"><code id="gen-output">—</code><button class="btn btn-ghost" data-act="generate">刷新</button></div>
+      <div class="field">
+        <label for="gen-length">长度 <span id="gen-length-value">20</span></label>
+        <input type="range" id="gen-length" min="8" max="64" value="20" data-act="gen-length">
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="g-upper" checked data-act="gen-option"> 大写</label>
+        <label><input type="checkbox" id="g-lower" checked data-act="gen-option"> 小写</label>
+        <label><input type="checkbox" id="g-digits" checked data-act="gen-option"> 数字</label>
+        <label><input type="checkbox" id="g-symbols" checked data-act="gen-option"> 符号</label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-act="close" data-arg="generator-overlay">关闭</button>
+      <button class="btn btn-primary" data-act="use-generated">填入并复制</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="settings-overlay">
+  <div class="modal narrow">
+    <div class="modal-head"><h2>设置</h2><button class="icon-btn" data-act="close" data-arg="settings-overlay" aria-label="关闭">×</button></div>
+    <div class="modal-body">
+      <div class="setting-list">
+        <label class="setting setting-toggle" for="auto-unlock-toggle">
+          <div><strong>免主密码进入</strong><p>打开本机时自动解锁，不再询问主密码</p></div>
+          <span class="switch"><input type="checkbox" id="auto-unlock-toggle" data-act="auto-unlock"><span class="slider"></span></span>
+        </label>
+        <p class="setting-warn" id="auto-unlock-warn">⚠ 开启后，解锁密钥会保存在本机：任何能读取本机数据的人都可以打开你的密码本，零知识保护将失效。仅在完全信任的个人设备上开启；可随时关闭，关闭即彻底删除本机密钥。</p>
+        <div class="setting"><div><strong>修改主密码</strong><p>重新派生密钥并重加密全部条目</p></div><button class="btn btn-ghost" data-act="change-master">修改</button></div>
+        <div class="setting"><div><strong>导出加密备份</strong><p>导出 .pwvault 加密文件；请在弹出的保存窗口选「下载」或「文档」</p></div><button class="btn btn-ghost" data-act="export">导出</button></div>
+        <div class="setting"><div><strong>导入 / 恢复数据</strong><p>从 .pwvault 文件恢复；校验通过后覆盖本机数据</p></div><button class="btn btn-ghost" data-act="restore">导入</button></div>
+        <div class="setting" id="undo-restore-setting" hidden><div><strong>撤销上次恢复</strong><p>回到恢复覆盖之前的数据（仅一次机会）</p></div><button class="btn btn-ghost" data-act="undo-restore">撤销</button></div>
+        <div class="setting danger"><div><strong>清空保险库</strong><p>删除本机全部数据，不可恢复</p></div><button class="btn btn-danger" data-act="clear-vault">清空</button></div>
+      </div>
+      <div class="backup-note">
+        <p><strong>关于备份文件 .pwvault</strong></p>
+        <p>备份文件后缀为 <code>.pwvault</code>，是加密容器，不是表格或记事本，请用本应用导入。建议保存在手机的「下载」或「文档」目录；可用文件管理器搜索 <code>.pwvault</code> 或 <code>vault-backup</code> 找到它。</p>
+        <p class="danger-text">⚠ 如果备份只保存在应用私有目录，卸载软件时可能被一起删除，请务必选公共目录。建议再复制一份到电脑、U 盘或私人网盘，不要只留一份。</p>
+        <p class="danger-text">⚠ 忘记主密码后，即使备份文件还在也无法恢复——请牢记主密码。</p>
+      </div>
+      <p class="hint">闲置 5 分钟后自动锁定。密码默认隐藏，点击"显示"可临时查看 8 秒。手机键盘可能把复制内容同步到云端，请勿在不可信键盘下复制敏感密码。</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-primary" data-act="close" data-arg="settings-overlay">完成</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="master-overlay">
+  <div class="modal narrow">
+    <div class="modal-head"><h2>修改主密码</h2><button class="icon-btn" data-act="close" data-arg="master-overlay" aria-label="关闭">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label for="old-master">原主密码</label><input class="input" type="password" id="old-master" autocomplete="off"></div>
+      <div class="field"><label for="new-master">新主密码</label><input class="input" type="password" id="new-master" autocomplete="new-password" placeholder="至少 6 个字符"></div>
+      <div class="field"><label for="new-master-confirm">确认新主密码</label><input class="input" type="password" id="new-master-confirm" autocomplete="new-password"></div>
+      <div class="error" id="master-error"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-act="close" data-arg="master-overlay">取消</button><button class="btn btn-primary" data-act="submit-master">确认修改</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="restore-overlay">
+  <div class="modal narrow">
+    <div class="modal-head"><h2>从备份文件恢复</h2><button class="icon-btn" data-act="close" data-arg="restore-overlay" aria-label="关闭">×</button></div>
+    <div class="modal-body">
+      <p class="setting-warn">⚠ 恢复会用备份文件覆盖本机现有数据。覆盖前会自动保留一份临时安全备份（可在恢复后撤销一次）。请确认备份来源可靠，并牢记该备份的主密码；密码丢失则备份无法解开。</p>
+      <div class="field">
+        <label>备份文件（.pwvault）</label>
+        <button class="btn btn-ghost btn-block" data-act="restore-pick">选择备份文件…</button>
+        <p class="hint file-hint" id="restore-filename">尚未选择文件</p>
+      </div>
+      <div class="field"><label for="restore-password">该备份的主密码</label><input class="input" type="password" id="restore-password" autocomplete="off" placeholder="备份创建时使用的主密码" enterkeyhint="go"></div>
+      <div class="error" id="restore-error"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-act="close" data-arg="restore-overlay">取消</button><button class="btn btn-primary" data-act="restore-confirm">开始恢复</button></div>
+  </div>
+</div>
+<input type="file" id="import-file" accept=".pwvault" hidden data-act="import-file">
+
+<!-- 导出成功提示：显示实际保存位置 + 卸载/丢失风险 -->
+<div class="overlay" id="exported-overlay">
+  <div class="modal narrow">
+    <div class="modal-head"><h2>备份已导出</h2><button class="icon-btn" data-act="close" data-arg="exported-overlay" aria-label="关闭">×</button></div>
+    <div class="modal-body">
+      <p id="export-result" class="export-result"></p>
+      <p class="setting-warn" id="export-warn">⚠ 请在文件管理器中确认该文件确实保存在手机「下载」或「文档」目录。如果只保存在应用私有目录，卸载软件时会被一起删除。建议再复制一份到电脑、U 盘或私人网盘，不要只留一份。忘记主密码后，即使备份还在也无法恢复。</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-primary" data-act="close" data-arg="exported-overlay">我知道了</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="./js/ui.js"></script>
+</body>
+</html>

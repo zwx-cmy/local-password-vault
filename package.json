@@ -1,0 +1,21 @@
+{
+  "name": "password-vault",
+  "version": "2.1.1",
+  "private": true,
+  "type": "module",
+  "description": "本地零知识加密密码本 · Tauri 2 桌面版",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0"
+  }
+}

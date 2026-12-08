@@ -1,0 +1,280 @@
+/* ============================================================
+   theme-acrylic.css — 冷感亚克力玻璃主题（覆盖层）
+   加载顺序：必须在 style.css 之后。
+   回退方式：删除 index.html 中引入本文件的 <link> 一行即可。
+   范围：仅视觉层。不改动任何 JS / 加密 / 数据结构 / 存储 / 功能流程。
+   ============================================================ */
+
+:root{
+  /* ---- 1. 主题变量 ---- */
+  /* 背景与环境光斑 */
+  --ac-bg-1:#e7edf6; --ac-bg-2:#f1f5fb; --ac-bg-3:#e3eaf4;
+  --ac-glow-a:rgba(146,178,222,.58); --ac-glow-b:rgba(178,202,234,.50); --ac-glow-c:rgba(140,170,214,.46);
+
+  /* 玻璃面板底色与透明度 */
+  --ac-glass:rgba(255,255,255,.52);
+  --ac-glass-strong:rgba(250,252,255,.80);
+  --ac-glass-soft:rgba(255,255,255,.44);
+  --ac-glass-lock:rgba(232,239,249,.74);
+  --ac-glass-side:rgba(255,255,255,.46);
+
+  /* 边框颜色与透明度 */
+  --ac-border-edge:rgba(255,255,255,.82);   /* 冷白边缘高光 */
+  --ac-border-cold:rgba(176,196,222,.46);   /* 冷蓝灰细描边 */
+  --ac-border-danger:rgba(194,72,80,.32);
+
+  /* 主色 / 强调色 / 语义色 */
+  --ac-primary:#4073b8; --ac-primary-hover:#35629f; --ac-primary-deep:#2f5c99;
+  --ac-primary-soft:rgba(143,182,232,.20);
+  --ac-accent:#8fb6e8;
+  --ac-success:#2f9e6f; --ac-warning:#c68a2c; --ac-danger:#c24850;
+
+  /* 文字：正文 / 次要 / 禁用 / 玻璃上的冷白 */
+  --ac-text:#1b2638; --ac-muted:#5c6b80; --ac-disabled:#8b98ac; --ac-on-glass:#eef3fb;
+
+  /* 圆角 / 间距 / 模糊 / 阴影层级 */
+  --ac-r-sm:8px; --ac-r-md:12px; --ac-r-lg:16px; --ac-r-xl:20px;
+  --ac-gap-1:4px; --ac-gap-2:8px; --ac-gap-3:12px; --ac-gap-4:16px; --ac-gap-6:24px;
+  --ac-blur:18px; --ac-blur-strong:28px; --ac-blur-side:14px;
+  --ac-sh-1:0 2px 12px rgba(48,66,100,.07);
+  --ac-sh-2:0 10px 34px rgba(48,66,100,.12);
+  --ac-sh-3:0 24px 70px rgba(28,40,62,.24);
+  --ac-inset:inset 0 1px 0 rgba(255,255,255,.85);
+
+  /* 把旧变量重映射到新主题，现有 var() 规则自动生效 */
+  --bg:var(--ac-bg-2); --surface:var(--ac-glass-strong); --surface-2:var(--ac-glass-soft);
+  --primary:var(--ac-primary); --primary-hover:var(--ac-primary-hover); --primary-soft:var(--ac-primary-soft);
+  --text:var(--ac-text); --muted:var(--ac-muted); --border:var(--ac-border-cold);
+  --danger:var(--ac-danger); --danger-soft:rgba(194,72,80,.12);
+  --shadow:var(--ac-sh-2);
+  color-scheme:light;
+}
+
+*{ -webkit-tap-highlight-color:transparent }
+body{
+  color:var(--ac-text);
+  background:
+    radial-gradient(ellipse 46% 58% at 8% 6%,var(--ac-glow-a) 0%,transparent 68%),
+    radial-gradient(ellipse 40% 50% at 92% 16%,var(--ac-glow-b) 0%,transparent 66%),
+    radial-gradient(ellipse 52% 62% at 78% 96%,var(--ac-glow-c) 0%,transparent 70%),
+    radial-gradient(ellipse 30% 34% at 48% 46%,rgba(255,255,255,.55) 0%,transparent 72%),
+    linear-gradient(140deg,var(--ac-bg-1) 0%,var(--ac-bg-2) 48%,var(--ac-bg-3) 100%);
+  background-attachment:fixed;
+}
+::selection{background:var(--ac-primary-soft);color:var(--ac-text)}
+
+/* ---- 2. 材质：面板 / 卡片 / 弹窗 / 侧边栏 ---- */
+/* 锁定页：比主界面稍深的冷感玻璃，突出安全氛围 */
+.lock-screen{
+  background:
+    radial-gradient(ellipse 42% 54% at 14% 6%,var(--ac-glow-a) 0%,transparent 66%),
+    radial-gradient(ellipse 38% 48% at 88% 90%,var(--ac-glow-c) 0%,transparent 68%),
+    radial-gradient(ellipse 28% 32% at 70% 22%,rgba(255,255,255,.5) 0%,transparent 70%),
+    linear-gradient(150deg,#e3eaf4 0%,#edf2f9 52%,#e0e7f2 100%);
+}
+.lock-card{
+  background:var(--ac-glass-lock);
+  border:1px solid var(--ac-border-edge);
+  border-radius:var(--ac-r-xl);
+  box-shadow:var(--ac-sh-2),var(--ac-inset);
+  -webkit-backdrop-filter:blur(var(--ac-blur-strong)) saturate(150%);
+  backdrop-filter:blur(var(--ac-blur-strong)) saturate(150%);
+}
+/* 顶栏 = 侧边栏层：比内容区更轻的一层亚克力 */
+.topbar{
+  background:var(--ac-glass-side);
+  border-bottom:1px solid var(--ac-border-edge);
+  -webkit-backdrop-filter:blur(var(--ac-blur-side)) saturate(150%);
+  backdrop-filter:blur(var(--ac-blur-side)) saturate(150%);
+  box-shadow:var(--ac-sh-1);
+}
+/* 内容区主面板：外层较大亚克力层，卡片浮于其上形成层级 */
+.main{
+  background:var(--ac-glass);
+  border:1px solid var(--ac-border-edge);
+  border-radius:var(--ac-r-xl);
+  box-shadow:var(--ac-sh-2),var(--ac-inset);
+  -webkit-backdrop-filter:blur(var(--ac-blur)) saturate(150%);
+  backdrop-filter:blur(var(--ac-blur)) saturate(150%);
+  margin-top:22px;
+  padding-bottom:34px;
+}
+@media(max-width:700px){ .main{margin-top:16px} }
+
+/* ---- 3. 组件样式 ---- */
+/* 密码条目卡片：浅透明蓝灰底 + 细冷白描边 + 柔和悬浮阴影 */
+.card{
+  position:relative;
+  background:linear-gradient(155deg,rgba(255,255,255,.58),rgba(240,246,253,.46));
+  border:1px solid var(--ac-border-edge);
+  border-radius:var(--ac-r-lg);
+  box-shadow:var(--ac-sh-1),var(--ac-inset);
+  -webkit-backdrop-filter:blur(var(--ac-blur)) saturate(140%);
+  backdrop-filter:blur(var(--ac-blur)) saturate(140%);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+/* hover：极淡浅蓝反射，只做亮度变化，不持续流动 */
+.card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.42) 0%,rgba(143,182,232,.14) 42%,transparent 70%);
+  opacity:0;transition:opacity .18s ease;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(48,66,100,.15),var(--ac-inset)}
+.card:hover::after{opacity:1}
+.card>*{position:relative;z-index:1}
+
+.favicon{background:var(--ac-primary-soft);color:var(--ac-primary);border-radius:10px}
+.row{
+  background:rgba(255,255,255,.48);
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:var(--ac-r-sm);
+}
+.row .v.masked{color:var(--ac-disabled);letter-spacing:2px}
+.row button:hover{color:var(--ac-primary);background:var(--ac-primary-soft)}
+.notes{color:var(--ac-muted)}
+.empty h3{color:var(--ac-text)}
+.icon-btn{color:var(--ac-muted)}
+.icon-btn:hover{background:rgba(255,255,255,.6);color:var(--ac-text)}
+
+/* 品牌标记：冷蓝玻璃 */
+.brand-mark{background:linear-gradient(160deg,var(--ac-primary),var(--ac-primary-deep));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(64,115,184,.28)}
+
+/* 主按钮：冷蓝玻璃质感，hover 提亮，active 轻微按压 */
+.btn-primary{
+  color:#fff;
+  background:linear-gradient(180deg,rgba(92,138,199,.97),rgba(64,115,184,.97));
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 6px 16px rgba(64,115,184,.24);
+}
+.btn-primary:hover{background:linear-gradient(180deg,rgba(104,150,210,.98),rgba(74,126,195,.98));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40),0 8px 20px rgba(64,115,184,.30)}
+.btn-primary:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+/* 次要按钮：透明亚克力 + 细边框 */
+.btn-ghost{
+  background:var(--ac-glass-soft);
+  border:1px solid var(--ac-border-edge);
+  color:var(--ac-text);
+  box-shadow:var(--ac-sh-1);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.66)}
+.btn-ghost:active{transform:translateY(1px)}
+.btn-danger{background:linear-gradient(180deg,#d4585e,#c24850);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 16px rgba(194,72,80,.22)}
+.btn:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--ac-accent);outline-offset:2px}
+
+/* 输入框：浅色透明底 + 细边框；focus 淡蓝发光描边，不做强光晕 */
+.input{
+  background:rgba(255,255,255,.62);
+  border:1px solid var(--ac-border-cold);
+  color:var(--ac-text);
+  box-shadow:var(--ac-inset);
+}
+.input::placeholder{color:var(--ac-disabled)}
+.input:focus{
+  border-color:var(--ac-accent);
+  box-shadow:0 0 0 3px rgba(143,182,232,.28),var(--ac-inset);
+}
+.field label{color:var(--ac-muted)}
+.error{color:var(--ac-danger)}
+.hint{color:var(--ac-muted)}
+
+/* 弹窗：遮罩 + 背景模糊；弹窗本体是独立亚克力层 */
+.overlay{
+  background:rgba(28,40,62,.34);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+}
+.modal{
+  background:var(--ac-glass-strong);
+  border:1px solid var(--ac-border-edge);
+  border-radius:var(--ac-r-xl);
+  box-shadow:var(--ac-sh-3),var(--ac-inset);
+  -webkit-backdrop-filter:blur(var(--ac-blur-strong)) saturate(150%);
+  backdrop-filter:blur(var(--ac-blur-strong)) saturate(150%);
+}
+.modal-head,.modal-foot{border-color:var(--ac-border-cold)}
+.modal-foot{background:rgba(250,252,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gen-box{background:rgba(255,255,255,.55);border-color:var(--ac-border-cold)}
+.gen-box code{color:var(--ac-primary)}
+.checks{color:var(--ac-muted)}
+.checks input{accent-color:var(--ac-primary)}
+/* 滑块 */
+input[type=range]{accent-color:var(--ac-primary)}
+
+/* 设置列表 / 开关 / 标签 */
+.setting{
+  background:rgba(255,255,255,.46);
+  border:1px solid var(--ac-border-cold);
+  border-radius:var(--ac-r-md);
+}
+.setting strong{color:var(--ac-text)}
+.setting p{color:var(--ac-muted)}
+.setting.danger{background:rgba(255,248,248,.55);border-color:var(--ac-border-danger)}
+/* 免主密码进入开关：冷蓝亚克力 */
+.setting-toggle{cursor:pointer}
+.setting-toggle:hover{background:rgba(255,255,255,.62)}
+.slider{background:rgba(150,164,186,.55)}
+.switch input:checked + .slider{background:linear-gradient(180deg,#5b8ec9,#4073b8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.switch input:focus-visible + .slider{box-shadow:0 0 0 3px var(--ac-accent)}
+.setting-warn{color:#8a5a20;background:rgba(255,249,236,.72);
+  border:1px solid rgba(224,183,112,.5);border-radius:var(--ac-r-md)}
+/* 备份说明块 / 导出结果：轻量冷玻璃 */
+.backup-note{background:rgba(255,255,255,.42);border:1px solid var(--ac-border-cold);
+  border-radius:var(--ac-r-md);color:var(--ac-muted)}
+.backup-note strong{color:var(--ac-text)}
+.backup-note code,.export-result code{background:rgba(143,182,232,.2);color:#2f5f9e}
+.backup-note .danger-text{color:#b04a50}
+.export-result code.path{background:rgba(143,182,232,.22);border:1px solid var(--ac-border-cold)}
+
+/* 提示条 toast：深色冷玻璃 */
+.toast{
+  background:rgba(30,42,62,.88);
+  border:1px solid rgba(255,255,255,.16);
+  color:var(--ac-on-glass);
+  box-shadow:var(--ac-sh-2);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+
+/* 滚动条：冷蓝灰细条 */
+*{scrollbar-width:thin;scrollbar-color:rgba(143,182,232,.45) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(143,182,232,.42);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(107,156,214,.62);background-clip:padding-box}
+
+/* ---- 4. 动效：轻柔玻璃层叠过渡 ---- */
+@keyframes acRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.lock-card,.main{animation:acRise .22s ease both}
+.overlay.show .modal{animation:acRise .20s ease both}
+/* 尊重减少动态效果：关闭所有多余动画与过渡 */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .card:hover{transform:none}
+}
+
+/* ---- 5. 响应式：小屏提高不透明度、降低模糊，保证可读性 ---- */
+@media(max-width:640px){
+  :root{--ac-glass:rgba(255,255,255,.76);--ac-glass-strong:rgba(252,253,255,.90);
+    --ac-glass-soft:rgba(255,255,255,.66);--ac-glass-lock:rgba(238,244,251,.88);
+    --ac-blur:12px;--ac-blur-strong:16px;--ac-blur-side:10px}
+  .card{background:rgba(255,255,255,.74)}
+  .row{background:rgba(255,255,255,.68)}
+  .topbar{background:rgba(255,255,255,.80)}
+  .overlay{background:rgba(28,40,62,.46)}
+  .modal-foot{background:rgba(252,253,255,.94)}
+}
+
+/* ---- 6. 降级方案：模糊失效时保留不透明冷白底，界面不塌陷、文字清晰 ---- */
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  :root{--ac-glass:#f7f9fc;--ac-glass-strong:#fbfcfe;--ac-glass-soft:#f1f4f9;
+    --ac-glass-lock:#eef2f8;--ac-glass-side:#f6f8fb}
+  .lock-card,.topbar,.main,.card,.modal,.setting,.row,.input,.btn-ghost,.gen-box{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .card{background:#fbfcfe}
+  .row{background:#f4f7fb}
+  .overlay{background:rgba(28,40,62,.55)}
+}

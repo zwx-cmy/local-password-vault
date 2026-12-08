@@ -1,0 +1,21 @@
+[package]
+name = "password-vault"
+version = "2.1.1"
+description = "本地零知识加密密码本"
+authors = ["local"]
+edition = "2021"
+rust-version = "1.90"
+
+[lib]
+name = "password_vault_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# dialog 让用户主动选择公共目录保存/打开备份；fs 读写用户选中的文件。
+# dialog 会把选中的路径/URI 自动加入 fs scope，无需手动配置 scope。
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"

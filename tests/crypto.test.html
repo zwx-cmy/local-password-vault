@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>加密模块自检 v2</title>
+<style>
+  body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;max-width:860px;margin:32px auto;padding:0 18px;color:#1f2333}
+  h1{font-size:20px} h2{font-size:15px;margin-top:26px}
+  .pass{color:#1f8a55} .fail{color:#d93a3f;font-weight:600}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+  td,th{border:1px solid #e6e8ef;padding:7px 10px;text-align:left}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  p.note{font-size:13px;color:#71778a}
+</style>
+</head>
+<body>
+<h1>加密模块自检 v2</h1>
+<p class="note">测试数据全部为公开标准测试向量（phc-winner-argon2 KAT、RFC 7914、AES-GCM 标准向量）与虚构字符串，不含任何真实密码或密钥。请用本地 HTTP 服务打开本页。</p>
+<div id="results">运行中…</div>
+
+<script type="module">
+import { CFG } from '../js/config.js';
+import * as C from '../js/crypto.js';
+import { generatePassword } from '../js/generator.js';
+import { argon2id } from '../js/vendor/noble/argon2.js';
+
+const rows = [];
+function check(name, ok, detail = '') { rows.push({ name, ok, detail }); }
+function hex(u8) { return [...u8].map(x => x.toString(16).padStart(2,'0')).join(''); }
+
+try {
+  // 1. Argon2id 官方 KAT（phc-winner-argon2/src/test.c，低成本参数 m=256）
+  const a2 = argon2id('password', 'somesalt', { t: 2, m: 256, p: 1, dkLen: 32, version: 0x13 });
+  check('Argon2id KAT (phc-winner)', hex(a2) === '9dfeb910e80bad0311fee20f9c0e2b12c17987b4cac90c2ef54d5b3021c68bfe', hex(a2));
+
+  // 2. v1 兼容：PBKDF2 标准向量（RFC 7914）
+  const p1 = await C.pbkdf2Bits(C.utf8('password'), C.utf8('salt'), 1);
+  check('PBKDF2(v1 兼容) c=1', hex(p1) === '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b', hex(p1));
+
+  // 3. AES-256-GCM 标准向量（全零密钥/IV/明文，16 字节）
+  const key = await crypto.subtle.importKey('raw', new Uint8Array(32), 'AES-GCM', false, ['encrypt','decrypt']);
+  const iv = new Uint8Array(12);
+  const ct = await C.aesGcmEncryptRaw(key, iv, new Uint8Array(16), new Uint8Array(0));
+  check('AES-256-GCM 向量', hex(ct) === '0388dace60b6a392f328c2b971b2fe78ab6e47d42cec13bdf53a67b21257bddf', hex(ct));
+
+  // 4. v2 派生（用低成本参数仅测试流程，非生产参数）
+  const testKdf = { name: CFG.KDF.NAME, memoryCost: 256, timeCost: 2, parallelism: 1 };
+  const salt = C.randomBytes(16);
+  const keys = await C.deriveKeys(C.utf8('fictional-master-passphrase'), salt, testKdf, CFG.VERSION);
+  const aadA = C.entryAad('11111111-1111-4111-8111-111111111111', CFG.VERSION);
+  const aadB = C.entryAad('22222222-2222-4222-8222-222222222222', CFG.VERSION);
+  const s1 = await C.sealText(keys.dataKey, '虚构条目一', aadA);
+  const s2 = await C.sealText(keys.dataKey, '虚构条目一', aadA);
+  check('相同明文产生不同 IV', s1.iv !== s2.iv && s1.ct !== s2.ct);
+  check('解密往返正确', await C.openText(keys.dataKey, s1, aadA) === '虚构条目一');
+
+  let aadFail = false;
+  try { await C.openText(keys.dataKey, s1, aadB); } catch (_) { aadFail = true; }
+  check('AAD 绑定条目 ID', aadFail);
+
+  // 5. v1/v2 AAD 域隔离：用 v1 的 AAD 解 v2 密文必须失败
+  const aadV1 = C.entryAad('11111111-1111-4111-8111-111111111111', 1);
+  let crossVersionFail = false;
+  try { await C.openText(keys.dataKey, s1, aadV1); } catch (_) { crossVersionFail = true; }
+  check('v1/v2 AAD 域隔离', crossVersionFail);
+
+  let tamperFail = false;
+  const broken = { iv: s1.iv, ct: s1.ct.slice(0, -4) + 'AAAA' };
+  try { await C.openText(keys.dataKey, broken, aadA); } catch (_) { tamperFail = true; }
+  check('密文篡改被 GCM 标签拒绝', tamperFail);
+
+  // 6. 生成器
+  const g1 = generatePassword({ length: 24 });
+  const g2 = generatePassword({ length: 24 });
+  check('生成密码长度正确', g1.length === 24);
+  check('生成密码不重复', g1 !== g2);
+  check('生成密码包含四类字符', /[A-Z]/.test(g1) && /[a-z]/.test(g1) && /[0-9]/.test(g1) && /[^A-Za-z0-9]/.test(g1));
+  let lenFail = false;
+  try { generatePassword({ length: 3 }); } catch (_) { lenFail = true; }
+  check('非法长度被拒绝', lenFail);
+} catch (e) {
+  check('测试执行异常', false, e.message);
+}
+
+document.getElementById('results').innerHTML =
+  '<h2>结果</h2><table><tr><th>项目</th><th>状态</th><th>说明</th></tr>' +
+  rows.map(r => `<tr><td>${r.name}</td><td class="${r.ok?'pass':'fail'}">${r.ok?'PASS':'FAIL'}</td><td><code>${r.detail||''}</code></td></tr>`).join('') +
+  '</table><p>共 ' + rows.length + ' 项，失败 ' + rows.filter(r=>!r.ok).length + ' 项。</p>';
+</script>
+</body>
+</html>
