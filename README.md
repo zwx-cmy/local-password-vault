@@ -110,7 +110,7 @@
 
 | 平台 | 状态 | 说明 |
 |---|---|---|
-| Windows 10 / 11 | 可用 | Tauri 2 + WebView2；需自行构建 NSIS 安装包 |
+| Windows 10 / 11 | 可用 | Tauri 2 + WebView2；[Releases](https://github.com/zwx-cmy/local-password-vault/releases/latest) 提供 NSIS 安装包，全局快捷键与托盘未做 |
 | Android 7.0+（API 24） | 可用 | 四 ABI 合一 APK，含系统文件选择器；[Releases](https://github.com/zwx-cmy/local-password-vault/releases/latest) 提供预编译包 |
 | macOS / Linux | 未测试 | Tauri 理论上可构建，仓库未验证 |
 | iOS | 不支持 | 未做适配 |
@@ -119,16 +119,25 @@
 
 ## 快速开始
 
-### 方式一：下载 Android 安装包（最省事）
+### 方式一：下载预编译安装包（最省事）
 
-到 [Releases](https://github.com/zwx-cmy/local-password-vault/releases/latest) 下载 `local-password-vault-v2.1.1-android.apk`。
+到 [Releases](https://github.com/zwx-cmy/local-password-vault/releases/latest) 下载对应平台的文件。
 
+**Android**
+
+- 文件：`local-password-vault-v2.1.1-android.apk`，约 42 MB
 - 四合一 APK：arm64-v8a / armeabi-v7a / x86 / x86_64，系统自动选对应架构
-- 约 42 MB，最低 Android 7.0（API 24）
+- 最低 Android 7.0（API 24）
 - 已用 v2 + v3 方案签名，同签名的旧版本可直接覆盖安装
-- 每个 Release 都附 SHA-256，下载后可自行校验
 
-> **Windows 目前没有预编译安装包**，需要用方式二自行构建。MSI 打包因中文产品名与 WiX 代码页冲突未能通过，NSIS 正常。
+**Windows**
+
+- 文件：`local-password-vault-v2.1.1-windows-x64-setup.exe`，约 2.2 MB
+- 64 位安装包，依赖系统 WebView2（Windows 10/11 一般已自带，缺失时安装器会引导安装）
+- 体积小是因为复用系统 WebView2，不打包浏览器内核
+- **未做代码签名**，首次运行 SmartScreen 会提示「未知发布者」，需点「更多信息 → 仍要运行」
+
+> 每个 Release 都附 SHA-256，下载后可自行校验，命令见该 Release 页面。
 
 ### 方式二：自己构建
 
