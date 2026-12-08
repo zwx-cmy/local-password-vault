@@ -296,13 +296,15 @@ apksigner verify --print-certs app-release.apk
 
 ### 关于图标
 
-`src-tauri/icons/` 下的图标是二进制资源，未纳入本仓库。如需完整构建，请准备一张 1024×1024 的 PNG，然后：
+`src-tauri/icons/` 里放的是 Tauri 默认占位图标（各尺寸合计仅约 20 KB），足以完成构建，但显然不是给这个应用设计的。
+
+想换成自己的图标，准备一张 1024×1024 的 PNG，然后：
 
 ```bash
 npx tauri icon path/to/your-icon.png
 ```
 
-它会生成桌面与 Android 各尺寸图标。
+它会覆盖生成桌面与 Android 全部尺寸，无需手工裁剪。
 
 ---
 
